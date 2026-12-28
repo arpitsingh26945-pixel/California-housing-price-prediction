@@ -51,6 +51,11 @@ def predict_api():
 
         output = regmodel.predict(new_data)
 
+        if output[0] <= 0:
+            return jsonify({
+                "error": "Unable to provide a reliable prediction for these inputs."
+            }), 422
+
         return jsonify(float(output[0]))
 
     except (KeyError, TypeError, ValueError):
@@ -91,10 +96,17 @@ def predict():
         ])
 
         output = regmodel.predict(final_input)[0]
+        if output <= 0:
+            return render_template(
+                "home.html",
+                prediction_text="Unable to provide a reliable prediction. Please check your input values.",
+                values=request.form
+            )
 
         return render_template(
             "home.html",
-            prediction_text="Predicted House Price: ${:,.2f}".format(output * 100000)
+            prediction_text="Predicted House Price: ${:,.2f}".format(output * 100000),
+            values=request.form
         )
 
     except (TypeError, ValueError):
